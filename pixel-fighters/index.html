@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101323">
+<meta name="description" content="Pixel Fighters: jogo de luta 2D com controles para celular e computador.">
+<title>Pixel Fighters | Jogar online</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101323;color:#fff;font:16px system-ui,-apple-system,Arial;text-align:center}
+main{max-width:1060px;margin:auto;padding:8px 10px 18px}
+h1{font-size:clamp(23px,5vw,36px);color:#ffd16a;margin:8px;letter-spacing:2px;text-shadow:2px 3px #8d3f61}
+canvas{width:100%;height:auto;image-rendering:pixelated;border:2px solid #53618a;border-radius:6px;display:block;background:#1b2440}
+button,select{background:#263959;color:white;border:1px solid #7795bd;border-radius:9px;padding:12px 14px;font:600 15px system-ui;touch-action:none;user-select:none;-webkit-user-select:none}
+button:active,button.pressed{background:#5278aa;transform:scale(.97)}
+#start{background:#75552d;border-color:#e4b85f}
+.controls{display:flex;justify-content:space-between;gap:8px;margin-top:10px}
+.group{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-content:start}
+.group button{min-width:52px;min-height:57px;flex:1}
+.group:first-child{flex:1}.group:last-child{flex:1.3}
+p{margin:8px;font-size:13px;color:#b6c0d8}
+#status{color:#ffd16a;font-weight:700;min-height:20px}
+.toolbar{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px}
+.info{margin-top:8px}
+@media(max-width:620px){main{padding:5px}.controls{gap:5px}.group{gap:4px}.group button{font-size:12px;padding:9px 4px;min-width:48px;min-height:52px}.info{font-size:11px}}
+@media(max-height:510px) and (orientation:landscape){main{max-width:960px;padding:0 6px}h1,.info{display:none}.toolbar{position:absolute;z-index:1;right:12px;top:6px;opacity:.86}.toolbar select,.toolbar button{font-size:11px;padding:3px 8px}#status{display:none}canvas{max-height:66vh;width:auto;max-width:100%;margin:auto}.controls{margin-top:3px}.group button{min-height:42px;padding:3px 7px}}
+</style>
+</head>
+<body>
+<main>
+<h1>⚡ PIXEL FIGHTERS ⚡</h1>
+<div class="toolbar"><label for="level">Dificuldade:</label><select id="level"><option value="facil">Fácil</option><option value="normal" selected>Normal</option><option value="dificil">Difícil</option><option value="extremo">Extremo</option></select><button id="start">▶ JOGAR / REINICIAR</button></div>
+<p id="status" role="status">Escolha a dificuldade e aperte JOGAR!</p>
+<canvas id="arena" width="960" height="540" aria-label="Arena de luta Pixel Fighters"></canvas>
+<div class="controls" aria-label="Controles de celular">
+<div class="group"><button data-key="a">◀</button><button data-key="d">▶</button><button data-key=" ">PULAR</button><button data-key="s">ABAIXAR</button></div>
+<div class="group"><button data-key="u">SOCO</button><button data-key="i">SOCO +</button><button data-key="j">CHUTE</button><button data-key="k">CHUTE +</button><button data-key="b">DEFESA</button></div>
+</div>
+<p class="info">💻 PC: A/D = mover · Espaço = pular · S = abaixar · U/I = socos · J/K = chutes · B = defesa. 📱 Celular: use os botões e, de preferência, a tela deitada.</p>
+</main>
+<script>
+"use strict";
+const canvas=document.querySelector("#arena"),ctx=canvas.getContext("2d");
+ctx.imageSmoothingEnabled=false;
+const keys=new Set(),touch=new Map();
+const sprites=["blue","red"].map(name=>{const img=new Image();img.src="assets/fighter_"+name+".svg";return img});
+const levels={facil:[1.5,1800,.3],normal:[2.5,1200,.5],dificil:[3.5,800,.7],extremo:[4.5,500,.9]};
+const moves={u:[4,4,250,8,45],i:[5,5,450,15,60],j:[6,4,300,10,55],k:[7,5,500,20,75]};
+const counts=[4,6,3,2,4,5,4,5,3,2],speeds=[180,85,110,150,55,75,55,75,75,100];
+let player,cpu,playing=false,elapsed=0,aiTime=0,particles=[],difficulty=levels.normal;
+const status=document.querySelector("#status"),levelSelect=document.querySelector("#level");
+function makeFighter(x,n){return{x,y:430,velocity:0,hp:100,n,face:n?-1:1,row:0,frame:0,animTime:0,hurt:0,attack:null,block:false}}
+function reset(){player=makeFighter(225,0);cpu=makeFighter(725,1);playing=true;elapsed=0;aiTime=0;particles=[];difficulty=levels[levelSelect.value]||levels.normal;status.textContent="🥊 LUTE!";}
+function active(k){if(keys.has(k))return true;for(const value of touch.values())if(value===k)return true;return false;}
+function attack(f,key){if(!f.attack&&!f.hurt&&!f.block&&f.hp>0)f.attack={move:moves[key],time:0,done:false}}
+function step(f,dir,jump,crouch,block,speed,dt){
+ const scale=dt/16.667;f.hurt=Math.max(0,f.hurt-dt);
+ f.block=block&&!f.attack&&!f.hurt;
+ if(!f.attack&&!f.hurt&&!f.block&&!crouch){f.x+=dir*speed*scale;if(jump&&f.y>=430)f.velocity=-15;}
+ f.velocity+=.8*scale;f.y+=f.velocity*scale;if(f.y>=430){f.y=430;f.velocity=0;}
+ f.x=Math.max(32,Math.min(928,f.x));
+ if(f.attack){f.attack.time+=dt;if(f.attack.time>=f.attack.move[2])f.attack=null;}
+ let row=f.hurt?8:f.attack?f.attack.move[0]:f.block?9:f.y<429?2:crouch?3:dir?1:0;
+ if(row!==f.row){f.row=row;f.animTime=0;}
+ f.animTime+=dt;
+ f.frame=f.attack?Math.min(counts[row]-1,Math.floor(f.attack.time/f.attack.move[2]*counts[row])):Math.floor(f.animTime/speeds[row])%counts[row];
+}
+function impact(a,b){
+ const hit=a.attack;if(!hit||hit.done||hit.time<hit.move[2]*.25||hit.time>hit.move[2]*.7)return;
+ const dx=(b.x-a.x)*a.face;
+ if(dx<0||dx>50+hit.move[4]||Math.abs(a.y-b.y)>55)return;
+ hit.done=true;
+ const guarded=b.block&&b.face===-a.face;
+ b.hp=Math.max(0,b.hp-(guarded?2:hit.move[3]));
+ if(!guarded){b.hurt=230;b.attack=null;b.x+=a.face*14;}
+ for(let i=0;i<15;i++)particles.push({x:b.x,y:b.y-62,vx:(Math.random()-.5)*10,vy:(Math.random()-.5)*9,time:250});
+}
+function update(dt){
+ if(!playing)return;elapsed+=dt;player.face=player.x<=cpu.x?1:-1;cpu.face=-player.face;
+ for(const k of Object.keys(moves))if(active(k))attack(player,k);
+ const direction=Number(active("d"))-Number(active("a"));
+ step(player,direction,active(" "),active("s"),active("b"),5,dt);
+ const distance=Math.abs(player.x-cpu.x);aiTime+=dt;
+ if(aiTime>=difficulty[1]){aiTime=0;if(distance<115&&Math.random()<difficulty[2]){const choices=Object.keys(moves);attack(cpu,choices[Math.floor(Math.random()*choices.length)]);}}
+ step(cpu,distance>90?cpu.face:0,false,false,false,difficulty[0],dt);
+ impact(player,cpu);impact(cpu,player);
+ for(const item of particles){item.x+=item.vx*dt/16.667;item.y+=item.vy*dt/16.667;item.time-=dt;}
+ particles=particles.filter(item=>item.time>0);
+ if(player.hp<=0||cpu.hp<=0||elapsed>=99000){playing=false;status.textContent=player.hp===cpu.hp?"EMPATE!":player.hp>cpu.hp?"🏆 VOCÊ VENCEU!":"CPU VENCEU! TENTE NOVAMENTE";}
+}
+function fighter(f){
+ ctx.save();ctx.translate(f.x,f.y);ctx.scale(f.face,1);
+ const image=sprites[f.n];
+ if(image.complete&&image.naturalWidth>=576){ctx.drawImage(image,f.frame*96,f.row*112,96,112,-66,-154,132,154);}
+ else{ctx.fillStyle=f.n?"#e04b61":"#3f7dea";ctx.fillRect(-22,-100,44,100);ctx.fillStyle="#f0b78c";ctx.fillRect(-12,-121,24,21);}
+ ctx.restore();
+}
+function background(){
+ const sky=ctx.createLinearGradient(0,0,0,430);sky.addColorStop(0,"#141936");sky.addColorStop(1,"#7d4364");ctx.fillStyle=sky;ctx.fillRect(0,0,960,540);
+ ctx.fillStyle="#ffc981";ctx.beginPath();ctx.arc(750,158,65,0,Math.PI*2);ctx.fill();
+ for(let i=0;i<16;i++){const h=70+(i*73%170);ctx.fillStyle="#242743";ctx.fillRect(i*65,430-h,58,h);ctx.fillStyle="#a77975";for(let y=440-h;y<410;y+=23)ctx.fillRect(i*65+12,y,7,5);}
+ ctx.fillStyle="#34394e";ctx.fillRect(0,430,960,110);ctx.strokeStyle="#666c88";
+ for(let x=-400;x<1400;x+=100){ctx.beginPath();ctx.moveTo(480+(x-480)*.45,430);ctx.lineTo(x,540);ctx.stroke();}
+ for(const y of [450,480,520])ctx.strokeRect(0,y,960,1);
+}
+function draw(){
+ background();
+ for(const f of [player,cpu]){
+ const x=f.n?550:40;
+ ctx.fillStyle="#101323";ctx.fillRect(x,42,370,25);
+ ctx.fillStyle=f.n?"#ff536d":"#49aaff";ctx.fillRect(x,42,370*f.hp/100,25);
+ ctx.fillStyle="#fff";ctx.font="bold 22px monospace";ctx.fillText(f.n?"CPU":"PLAYER",x,32);
+ fighter(f);
+ }
+ ctx.fillStyle="#ffd16a";ctx.font="bold 28px monospace";ctx.textAlign="center";ctx.fillText(String(Math.max(0,99-Math.floor(elapsed/1000))),480,64);ctx.textAlign="left";
+ for(const particle of particles){ctx.fillStyle="#ffe29a";ctx.fillRect(particle.x,particle.y,5,5);}
+ if(!playing&&elapsed>0){ctx.fillStyle="rgba(8,12,24,.53)";ctx.fillRect(275,210,410,110);ctx.textAlign="center";ctx.font="bold 27px monospace";ctx.fillStyle="#fff";ctx.fillText(player.hp===cpu.hp?"EMPATE":player.hp>cpu.hp?"VITÓRIA!":"DERROTA!",480,255);ctx.font="18px monospace";ctx.fillText("Aperte JOGAR para revanche",480,290);ctx.textAlign="left";}
+}
+reset();playing=false;
+let last=performance.now();
+function loop(now){const dt=Math.min(33,Math.max(0,now-last));last=now;update(dt);draw();requestAnimationFrame(loop);}
+requestAnimationFrame(loop);
+document.querySelector("#start").addEventListener("click",reset);
+window.addEventListener("keydown",event=>{const k=event.key.toLowerCase();if(["a","d","s"," ","u","i","j","k","b"].includes(k)){event.preventDefault();keys.add(k);}});
+window.addEventListener("keyup",event=>keys.delete(event.key.toLowerCase()));
+window.addEventListener("blur",()=>{keys.clear();touch.clear();document.querySelectorAll(".pressed").forEach(b=>b.classList.remove("pressed"));});
+document.querySelectorAll("[data-key]").forEach(button=>{
+ button.addEventListener("pointerdown",event=>{event.preventDefault();button.setPointerCapture(event.pointerId);touch.set(event.pointerId,button.dataset.key);button.classList.add("pressed");});
+ const release=event=>{touch.delete(event.pointerId);button.classList.remove("pressed");};
+ button.addEventListener("pointerup",release);button.addEventListener("pointercancel",release);button.addEventListener("lostpointercapture",release);
+});
+</script></body></html>

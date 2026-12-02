@@ -22,6 +22,22 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Prepare uploaded launcher artwork
+        run: |
+          python3 -m pip install Pillow
+          python3 - <<'PY'
+          from pathlib import Path
+          from PIL import Image, ImageOps
+          candidates = list(Path('.').glob('file_000000004934820e*'))
+          assert len(candidates) == 1, f'Expected one uploaded logo, found {candidates}'
+          image = Image.open(candidates[0]).convert('RGBA')
+          dest = Path('pixel-android/app/src/main/res/drawable')
+          dest.mkdir(parents=True, exist_ok=True)
+          old = dest / 'icon.xml'
+          if old.exists():
+              old.unlink()
+          ImageOps.fit(image, (512,512)).save(dest / 'icon.png')
+          PY
       - run: gradle -p pixel-android assembleDebug
       - uses: actions/upload-artifact@v4
         with:

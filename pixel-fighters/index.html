@@ -25,19 +25,19 @@ p{margin:8px;font-size:13px;color:#b6c0d8}
 .info{margin-top:8px}
 @media(max-width:620px){main{padding:5px}.controls{gap:5px}.group{gap:4px}.group button{font-size:12px;padding:9px 4px;min-width:48px;min-height:52px}.info{font-size:11px}}
 @media(max-height:510px) and (orientation:landscape){main{max-width:960px;padding:0 6px}h1,.info{display:none}.toolbar{position:absolute;z-index:1;right:12px;top:6px;opacity:.86}.toolbar select,.toolbar button{font-size:11px;padding:3px 8px}#status{display:none}canvas{max-height:66vh;width:auto;max-width:100%;margin:auto}.controls{margin-top:3px}.group button{min-height:42px;padding:3px 7px}}
-body{background:radial-gradient(ellipse at top,#25334c,#080c16 70%)}h1{letter-spacing:6px;color:#f5e9c8}button{background:linear-gradient(145deg,#344967,#151d30);border:1px solid #647e9c;box-shadow:0 3px 0 #080c16} .group button{border-radius:18px} .group:last-child button{background:linear-gradient(145deg,#59334d,#23192f)}#lobby{background:#151e30;border:1px solid #42516b;border-radius:12px;padding:10px;margin:10px 0}input{background:#090e1a;color:white;border:1px solid #647e9c;padding:10px;border-radius:8px;width:130px} @media(max-height:510px) and (orientation:landscape){#lobby.inmatch{display:none}.toolbar{position:static}} </style>
+body{background:radial-gradient(ellipse at top,#25334c,#080c16 70%)}h1{letter-spacing:6px;color:#f5e9c8}button{background:linear-gradient(145deg,#344967,#151d30);border:1px solid #647e9c;box-shadow:0 3px 0 #080c16} .group button{border-radius:18px} .group:last-child button{background:linear-gradient(145deg,#59334d,#23192f)}#lobby{background:#151e30;border:1px solid #42516b;border-radius:12px;padding:10px;margin:10px 0}input{background:#090e1a;color:white;border:1px solid #647e9c;padding:10px;border-radius:8px;width:130px} @media(max-height:510px) and (orientation:landscape){#lobby.inmatch{display:none}.toolbar{position:static}} [hidden]{display:none!important}main{max-width:none;padding:0}#stage{position:relative;width:min(100vw,177.78dvh);margin:auto}canvas{width:100%;max-height:none;border:0;border-radius:0}.controls{position:absolute;inset:auto 2% 3%;margin:0;pointer-events:none;justify-content:space-between}.group{flex:0 0 auto!important;display:grid;grid-template-columns:repeat(2,1fr)}.group:last-child{grid-template-columns:repeat(3,1fr)}.group button{pointer-events:auto;min-width:0;width:clamp(40px,8vw,80px);height:clamp(38px,9vh,72px);min-height:0;padding:3px;border-radius:50%;background:#18263ba8!important;border:1px solid #ffffff80;box-shadow:none;font-size:clamp(10px,1.6vw,15px)}#menu{position:fixed;z-index:4;inset:0;background:#0b1224ed;overflow:auto;padding:16px}#menu input{width:150px}#menu .toolbar{position:static}#menuToggle,#fightStart{position:absolute;top:15%;z-index:2;padding:7px;opacity:.85}#menuToggle{left:2%}#fightStart{right:2%}#lobby{max-width:650px;margin:10px auto}#friends button{margin:4px}#status{font-size:13px} </style>
 <link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg"><meta name="mobile-web-app-capable" content="yes"></head>
 <body>
 <main>
-<button id="installApp" hidden>Instalar aplicativo</button><h1>⚡ PIXEL FIGHTERS ⚡</h1>
+<section id="menu"><button id="closeMenu">Voltar à arena</button><button id="full">Tela cheia</button><button id="installApp" hidden>Instalar aplicativo</button><h1>⚡ PIXEL FIGHTERS ⚡</h1>
 <div class="toolbar"><label for="level">Dificuldade:</label><select id="level"><option value="facil">Fácil</option><option value="normal" selected>Normal</option><option value="dificil">Difícil</option><option value="extremo">Extremo</option></select><button id="start">▶ JOGAR / REINICIAR</button></div>
-<section id="lobby"><p id="identity">Modo online experimental</p><input id="roomcode" placeholder="Código da sala" maxlength="6"><button id="create">Criar sala</button><button id="join">Entrar</button><button id="leave">Sair</button><p id="roominfo"></p><input id="friendcode" placeholder="ID do amigo" maxlength="8"><button id="friend">Adicionar amigo</button><p id="friends"></p></section><p id="status" role="status">Escolha a dificuldade e aperte JOGAR!</p>
-<canvas id="arena" width="960" height="540" aria-label="Arena de luta Pixel Fighters"></canvas>
+<p><input id="username" placeholder="Nome de jogador" maxlength="20"><input id="password" type="password" placeholder="Senha (8+)" maxlength="128"><button id="login">Entrar</button><button id="signup">Cadastrar</button></p><button id="social">👥 Amigos e salas</button><section id="lobby" hidden><p id="identity">Modo online experimental</p><input id="roomcode" placeholder="Código da sala" maxlength="6"><button id="create">Criar sala</button><button id="join">Entrar</button><button id="leave">Sair</button><p id="roominfo"></p><input id="friendcode" placeholder="ID do amigo" maxlength="20"><button id="friend">Adicionar amigo</button><div id="friends"></div><div id="invites"></div></section><p id="status" role="status">Escolha a dificuldade e aperte JOGAR!</p>
+</section><div id="stage"><button id="menuToggle" aria-label="Menu">☰</button><button id="fightStart">▶ Iniciar</button><canvas id="arena" width="960" height="540" aria-label="Arena de luta Pixel Fighters"></canvas>
 <div class="controls" aria-label="Controles de celular">
 <div class="group"><button data-key="a">◀</button><button data-key="d">▶</button><button data-key=" ">PULAR</button><button data-key="s">ABAIXAR</button></div>
 <div class="group"><button data-key="u">SOCO</button><button data-key="i">SOCO +</button><button data-key="j">CHUTE</button><button data-key="k">CHUTE +</button><button data-key="b">DEFESA</button></div>
 </div>
-<p class="info">💻 PC: A/D = mover · Espaço = pular · S = abaixar · U/I = socos · J/K = chutes · B = defesa. 📱 Celular: use os botões e, de preferência, a tela deitada.</p>
+</div><p class="info" hidden>💻 PC: A/D = mover · Espaço = pular · S = abaixar · U/I = socos · J/K = chutes · B = defesa. 📱 Celular: use os botões e, de preferência, a tela deitada.</p>
 </main>
 <script>
 "use strict";
@@ -51,7 +51,7 @@ const counts=[4,6,3,2,4,5,4,5,3,2],speeds=[180,85,110,150,55,75,55,75,75,100];
 let player,cpu,playing=false,elapsed=0,aiTime=0,particles=[],difficulty=levels.normal;
 const status=document.querySelector("#status"),levelSelect=document.querySelector("#level");
 function makeFighter(x,n){return{x,y:430,velocity:0,hp:100,n,face:n?-1:1,row:0,frame:0,animTime:0,hurt:0,attack:null,block:false}}
-function reset(){if(online)return;player=makeFighter(225,0);cpu=makeFighter(725,1);playing=true;elapsed=0;aiTime=0;particles=[];difficulty=levels[levelSelect.value]||levels.normal;status.textContent="🥊 LUTE!";}
+function reset(){if(online)return;player=makeFighter(225,0);cpu=makeFighter(725,1);playing=true;elapsed=-3000;aiTime=0;particles=[];difficulty=levels[levelSelect.value]||levels.normal;status.textContent="🥊 LUTE!";}
 function active(k){if(keys.has(k))return true;for(const value of touch.values())if(value===k)return true;return false;}
 function attack(f,key){if(!f.attack&&!f.hurt&&!f.block&&f.hp>0)f.attack={move:moves[key],time:0,done:false}}
 function step(f,dir,jump,crouch,block,speed,dt){
@@ -77,7 +77,7 @@ function impact(a,b){
  for(let i=0;i<15;i++)particles.push({x:b.x,y:b.y-62,vx:(Math.random()-.5)*10,vy:(Math.random()-.5)*9,time:250});
 }
 function update(dt){if(online)return;
- if(!playing)return;elapsed+=dt;player.face=player.x<=cpu.x?1:-1;cpu.face=-player.face;
+ if(!playing)return;elapsed+=dt;if(elapsed<0)return;player.face=player.x<=cpu.x?1:-1;cpu.face=-player.face;
  for(const k of Object.keys(moves))if(active(k))attack(player,k);
  const direction=Number(active("d"))-Number(active("a"));
  step(player,direction,active(" "),active("s"),active("b"),5,dt);
@@ -92,7 +92,7 @@ function update(dt){if(online)return;
 function fighter(f){
  ctx.save();ctx.translate(f.x,f.y);ctx.scale(f.face,1);
  const image=sprites[f.n];
- if(image.complete&&image.naturalWidth>=576){ctx.drawImage(image,f.frame*96,f.row*112,96,112,-66,-154,132,154);}
+ if(image.complete&&image.naturalWidth>=576){ctx.drawImage(image,f.frame*96,f.row*112,96,112,-88,-205,176,205);}
  else{ctx.fillStyle=f.n?"#e04b61":"#3f7dea";ctx.fillRect(-22,-100,44,100);ctx.fillStyle="#f0b78c";ctx.fillRect(-12,-121,24,21);}
  ctx.restore();
 }
@@ -110,14 +110,14 @@ function draw(){
  const x=f.n?550:40;
  ctx.fillStyle="#101323";ctx.fillRect(x,42,370,25);
  ctx.fillStyle=f.n?"#ff536d":"#49aaff";ctx.fillRect(x,42,370*f.hp/100,25);
- ctx.fillStyle="#fff";ctx.font="bold 22px monospace";ctx.fillText(online?(f.n?"PLAYER 2":"PLAYER 1"):(f.n?"CPU":"PLAYER"),x,32);
+ ctx.fillStyle="#fff";ctx.font="bold 22px monospace";ctx.fillText(online?((names[f.n]||"PLAYER "+(f.n+1))):(f.n?"CPU":"PLAYER"),x,32);
  fighter(f);
  }
- ctx.fillStyle="#ffd16a";ctx.font="bold 28px monospace";ctx.textAlign="center";ctx.fillText(String(Math.max(0,99-Math.floor(elapsed/1000))),480,64);ctx.textAlign="left";
+ ctx.fillStyle="#ffd16a";ctx.font="bold 28px monospace";ctx.textAlign="center";ctx.fillText(String(Math.max(0,99-Math.floor(Math.max(0,elapsed)/1000))),480,64);ctx.textAlign="left";
  for(const particle of particles){ctx.fillStyle="#ffe29a";ctx.fillRect(particle.x,particle.y,5,5);}
- if(!playing&&elapsed>0){ctx.fillStyle="rgba(8,12,24,.53)";ctx.fillRect(275,210,410,110);ctx.textAlign="center";ctx.font="bold 27px monospace";ctx.fillStyle="#fff";ctx.fillText(player.hp===cpu.hp?"EMPATE":(online?(side===0?player.hp>cpu.hp:cpu.hp>player.hp):player.hp>cpu.hp)?"VITÓRIA!":"DERROTA!",480,255);ctx.font="18px monospace";ctx.fillText("Aperte JOGAR para revanche",480,290);ctx.textAlign="left";}
+ if(playing&&elapsed<600){ctx.fillStyle="#fff";ctx.textAlign="center";ctx.font="bold 70px monospace";ctx.fillText(elapsed<0?String(Math.ceil(-elapsed/1000)):"START!",480,220);ctx.textAlign="left";}if(!playing&&elapsed>0){ctx.fillStyle="rgba(8,12,24,.53)";ctx.fillRect(275,210,410,110);ctx.textAlign="center";ctx.font="bold 27px monospace";ctx.fillStyle="#fff";ctx.fillText(player.hp===cpu.hp?"EMPATE":(online?(side===0?player.hp>cpu.hp:cpu.hp>player.hp):player.hp>cpu.hp)?"VITÓRIA!":"SE FODEU",480,255);ctx.font="18px monospace";ctx.fillText("Aperte JOGAR para revanche",480,290);ctx.textAlign="left";}
 }
-let online=false;reset();playing=false;
+let online=false,names=[];reset();playing=false;elapsed=0;
 let last=performance.now();
 function loop(now){const dt=Math.min(33,Math.max(0,now-last));last=now;update(dt);draw();requestAnimationFrame(loop);}
 requestAnimationFrame(loop);
@@ -134,10 +134,18 @@ document.querySelectorAll("[data-key]").forEach(button=>{
 let session=null,side=0,busy=false;
 const $=s=>document.getElementById(s);
 async function api(action,extra={}){const response=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,id:session,...extra})});const data=await response.json();if(!response.ok)throw Error(data.error||'Erro');return data}
-async function register(){if(!session){const r=await api('register');session=r.id;$('identity').textContent='Seu ID temporário: '+r.code}}
-function apply(r){online=!!r.room;side=r.side??0;$('roominfo').textContent=r.room?'Sala '+r.room+(r.ready?' | Jogador '+(side+1):' | Aguardando adversário'):'Sem sala';$('friends').textContent='Amigos desta sessão: '+(r.friends||[]).join(', ');if(online&&r.ready&&r.state){({player,cpu,elapsed,playing}=r.state);status.textContent=playing?'PARTIDA ONLINE':'Partida encerrada';}else if(online){playing=false;elapsed=0;status.textContent='Compartilhe o código da sala';}$('lobby').classList.toggle('inmatch',online&&r.ready&&playing)}
+async function register(){if(!session)throw Error('Entre na sua conta primeiro')}
+async function auth(action){try{const r=await api(action,{name:$('username').value,password:$('password').value});session=r.id;$('identity').textContent='Seu ID: '+r.code;$('password').value='';$('lobby').hidden=false}catch(e){$('status').textContent=e.message}}
+$('login').onclick=()=>auth('login');$('signup').onclick=()=>auth('register');
+$('social').onclick=()=>$('lobby').hidden=!$('lobby').hidden;
+$('menuToggle').onclick=()=>$('menu').hidden=false;$('closeMenu').onclick=()=>$('menu').hidden=true;
+$('full').onclick=async()=>{try{await document.documentElement.requestFullscreen();await screen.orientation?.lock('landscape')}catch(e){}};
+$('fightStart').onclick=()=>{if(!online){reset();$('menu').hidden=true}};
+$('start').addEventListener('click',()=>{if(!online)$('menu').hidden=true});
+function social(r){const f=$('friends');f.replaceChildren();for(const a of r.friends||[]){const line=document.createElement('div');line.textContent=a.name+(a.online?' • Online':' • Offline');const b=document.createElement('button');b.textContent='Convidar';b.disabled=!a.online;b.onclick=()=>action('invite',{code:a.name});line.append(b);f.append(line)}const v=$('invites');v.replaceChildren();if(r.invite){const b=document.createElement('button');b.textContent='Aceitar convite de '+r.invite.from;b.onclick=()=>action('join',{code:r.invite.code});v.append(b)}}
+function apply(r){online=!!r.room;side=r.side??0;$('roominfo').textContent=r.room?'Sala '+r.room+(r.ready?' | Jogador '+(side+1):' | Aguardando adversário'):'Sem sala';social(r);names=r.names||[];if(online&&r.ready&&r.state){if(!playing&&r.state.playing)$('menu').hidden=true;({player,cpu,elapsed,playing}=r.state);status.textContent=playing?'PARTIDA ONLINE':'Partida encerrada';}else if(online){playing=false;elapsed=0;status.textContent='Compartilhe o código da sala';}$('lobby').classList.toggle('inmatch',online&&r.ready&&playing)}
 async function action(name,extra){try{await register();apply(await api(name,extra));}catch(e){$('roominfo').textContent=e.message}}
 $('create').onclick=()=>action('create');$('join').onclick=()=>action('join',{code:$('roomcode').value.trim()});$('friend').onclick=()=>action('friend',{code:$('friendcode').value.trim()});$('leave').onclick=()=>action('leave');
 setInterval(async()=>{if(!session||busy)return;busy=true;try{apply(await api('input',{keys:['a','d','s',' ','u','i','j','k','b'].filter(active)}))}catch(e){online=false;session=null;$('roominfo').textContent='Conexão perdida. Crie uma nova sala.'}finally{busy=false}},100);
-register().catch(()=>{$('identity').textContent='Servidor indisponível. Treino disponível.'});
+$('identity').textContent='Entre ou cadastre-se para jogar online';
 </script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});let promptInstall;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptInstall=e;document.getElementById('installApp').hidden=false});document.getElementById('installApp').onclick=async()=>{if(promptInstall){await promptInstall.prompt();promptInstall=null;document.getElementById('installApp').hidden=true}};</script></body></html>

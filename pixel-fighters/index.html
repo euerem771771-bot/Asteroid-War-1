@@ -26,10 +26,10 @@ p{margin:8px;font-size:13px;color:#b6c0d8}
 @media(max-width:620px){main{padding:5px}.controls{gap:5px}.group{gap:4px}.group button{font-size:12px;padding:9px 4px;min-width:48px;min-height:52px}.info{font-size:11px}}
 @media(max-height:510px) and (orientation:landscape){main{max-width:960px;padding:0 6px}h1,.info{display:none}.toolbar{position:absolute;z-index:1;right:12px;top:6px;opacity:.86}.toolbar select,.toolbar button{font-size:11px;padding:3px 8px}#status{display:none}canvas{max-height:66vh;width:auto;max-width:100%;margin:auto}.controls{margin-top:3px}.group button{min-height:42px;padding:3px 7px}}
 body{background:radial-gradient(ellipse at top,#25334c,#080c16 70%)}h1{letter-spacing:6px;color:#f5e9c8}button{background:linear-gradient(145deg,#344967,#151d30);border:1px solid #647e9c;box-shadow:0 3px 0 #080c16} .group button{border-radius:18px} .group:last-child button{background:linear-gradient(145deg,#59334d,#23192f)}#lobby{background:#151e30;border:1px solid #42516b;border-radius:12px;padding:10px;margin:10px 0}input{background:#090e1a;color:white;border:1px solid #647e9c;padding:10px;border-radius:8px;width:130px} @media(max-height:510px) and (orientation:landscape){#lobby.inmatch{display:none}.toolbar{position:static}} </style>
-</head>
+<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg"><meta name="mobile-web-app-capable" content="yes"></head>
 <body>
 <main>
-<h1>⚡ PIXEL FIGHTERS ⚡</h1>
+<button id="installApp" hidden>Instalar aplicativo</button><h1>⚡ PIXEL FIGHTERS ⚡</h1>
 <div class="toolbar"><label for="level">Dificuldade:</label><select id="level"><option value="facil">Fácil</option><option value="normal" selected>Normal</option><option value="dificil">Difícil</option><option value="extremo">Extremo</option></select><button id="start">▶ JOGAR / REINICIAR</button></div>
 <section id="lobby"><p id="identity">Modo online experimental</p><input id="roomcode" placeholder="Código da sala" maxlength="6"><button id="create">Criar sala</button><button id="join">Entrar</button><button id="leave">Sair</button><p id="roominfo"></p><input id="friendcode" placeholder="ID do amigo" maxlength="8"><button id="friend">Adicionar amigo</button><p id="friends"></p></section><p id="status" role="status">Escolha a dificuldade e aperte JOGAR!</p>
 <canvas id="arena" width="960" height="540" aria-label="Arena de luta Pixel Fighters"></canvas>
@@ -140,4 +140,4 @@ async function action(name,extra){try{await register();apply(await api(name,extr
 $('create').onclick=()=>action('create');$('join').onclick=()=>action('join',{code:$('roomcode').value.trim()});$('friend').onclick=()=>action('friend',{code:$('friendcode').value.trim()});$('leave').onclick=()=>action('leave');
 setInterval(async()=>{if(!session||busy)return;busy=true;try{apply(await api('input',{keys:['a','d','s',' ','u','i','j','k','b'].filter(active)}))}catch(e){online=false;session=null;$('roominfo').textContent='Conexão perdida. Crie uma nova sala.'}finally{busy=false}},100);
 register().catch(()=>{$('identity').textContent='Servidor indisponível. Treino disponível.'});
-</script></body></html>
+</script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});let promptInstall;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptInstall=e;document.getElementById('installApp').hidden=false});document.getElementById('installApp').onclick=async()=>{if(promptInstall){await promptInstall.prompt();promptInstall=null;document.getElementById('installApp').hidden=true}};</script></body></html>
